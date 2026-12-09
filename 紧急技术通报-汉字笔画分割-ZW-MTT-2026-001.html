@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>紧急技术通报 · 汉字笔画分割与 AI 圣杯 · ZW-MTT-2026-001</title>
+<style>
+:root{
+  --paper:#F4F1EA; --ink:#111110; --red:#E63329; --yellow:#F5C518;
+  --blue:#1B4FD8; --white:#FFFDF7; --grey:#6B6860; --line:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.7;
+  background-image:linear-gradient(rgba(17,17,16,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,16,.035) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px}
+.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+
+/* ---------- 报头 ---------- */
+.masthead{
+  border-bottom:var(--line) solid var(--ink); padding:16px 0 12px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+}
+.masthead .brand{font-weight:900;font-size:20px;letter-spacing:-.04em}
+.masthead .brand em{font-style:normal;background:var(--red);color:var(--white);padding:2px 8px;border:2px solid var(--ink)}
+.meta{font-size:12px;letter-spacing:.06em;color:var(--grey);text-align:right;line-height:1.9}
+.meta b{color:var(--ink)}
+
+/* ---------- 主视觉 ---------- */
+.hero{padding:64px 0 46px;position:relative;overflow:hidden}
+.kicker{
+  display:inline-block;background:var(--ink);color:var(--yellow);
+  font-size:13px;font-weight:800;letter-spacing:.22em;padding:7px 14px;margin-bottom:26px;
+  border:2px solid var(--ink);transform:rotate(-1.2deg)
+}
+.hero h1{
+  font-size:clamp(42px,8.4vw,116px);font-weight:900;line-height:.98;letter-spacing:-.07em;
+  transform-style:preserve-3d;animation:tilt 7s ease-in-out infinite;transform-origin:left center;
+}
+@keyframes tilt{
+  0%,100%{transform:perspective(900px) rotateX(7deg) rotateY(-8deg) translateZ(0)}
+  50%{transform:perspective(900px) rotateX(-4deg) rotateY(7deg) translateZ(30px)}
+}
+.blocks{display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.blocks span{
+  display:inline-block;font-size:clamp(38px,7.4vw,104px);font-weight:900;line-height:1;
+  letter-spacing:-.06em;padding:6px 12px 12px;border:var(--line) solid var(--ink);
+  box-shadow:7px 7px 0 var(--ink);color:var(--white);
+}
+.blocks span:nth-child(1){background:var(--red);transform:translateY(-4px) rotate(-1.5deg)}
+.blocks span:nth-child(2){background:var(--yellow);color:var(--ink);transform:translateY(5px) rotate(1deg)}
+.blocks span:nth-child(3){background:var(--blue);transform:translateY(-2px) rotate(-.6deg)}
+.blocks span:nth-child(4){background:var(--ink);transform:translateY(6px) rotate(1.4deg)}
+.blocks span:nth-child(5){background:var(--red);transform:translateY(-5px) rotate(-1deg)}
+.blocks span:nth-child(6){background:var(--blue);transform:translateY(3px) rotate(.8deg)}
+.hero .lead{
+  margin-top:40px;max-width:760px;font-size:clamp(17px,2.1vw,23px);font-weight:600;line-height:1.75;
+  border-left:9px solid var(--red);padding-left:20px;
+}
+.hero .lead b{background:var(--yellow);padding:0 5px;box-shadow:2px 2px 0 var(--ink)}
+.hero .stamp{
+  position:absolute;right:6px;top:52px;border:4px solid var(--red);color:var(--red);
+  font-weight:900;font-size:15px;letter-spacing:.16em;padding:10px 14px;transform:rotate(11deg);
+  opacity:.85;
+}
+@media(max-width:760px){.hero .stamp{display:none}.hero{padding-top:44px}}
+
+/* ---------- 通用区块 ---------- */
+section{margin:0 0 66px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:var(--line) solid var(--ink);padding-bottom:10px;margin-bottom:26px}
+.sec-no{font-size:13px;font-weight:900;letter-spacing:.14em;background:var(--ink);color:var(--white);padding:5px 10px;white-space:nowrap}
+.sec-head h2{font-size:clamp(23px,3.3vw,36px);font-weight:900;letter-spacing:-.045em}
+.sec-head .en{margin-left:auto;font-size:12px;color:var(--grey);letter-spacing:.12em;white-space:nowrap}
+p{margin-bottom:16px}
+.note{font-size:13.5px;color:var(--grey)}
+strong.hl{background:var(--yellow);padding:0 4px;box-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- 对比卡 ---------- */
+.versus{display:grid;grid-template-columns:1fr 62px 1fr;gap:0;align-items:stretch}
+.vcard{border:var(--line) solid var(--ink);padding:24px;box-shadow:8px 8px 0 var(--ink)}
+.vcard.old{background:var(--red);color:var(--white)}
+.vcard.now{background:var(--white)}
+.vcard .tag{font-size:12px;font-weight:900;letter-spacing:.14em;opacity:.9}
+.vcard h3{font-size:clamp(20px,2.6vw,29px);font-weight:900;line-height:1.25;margin:12px 0 16px;letter-spacing:-.04em}
+.vcard ul{list-style:none;font-size:14.5px;line-height:2}
+.vcard li::before{content:"■";margin-right:9px;font-size:10px;vertical-align:middle}
+.vcard.old li::before{color:var(--yellow)}
+.vcard.now li::before{color:var(--blue)}
+.vs{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;letter-spacing:-.05em}
+.verdict{
+  margin-top:22px;background:var(--ink);color:var(--white);padding:20px 24px;
+  font-size:clamp(16px,2vw,21px);font-weight:800;letter-spacing:-.02em;border-left:10px solid var(--yellow)
+}
+@media(max-width:760px){.versus{grid-template-columns:1fr;gap:16px}.vs{font-size:16px;padding:2px}.vcard{box-shadow:6px 6px 0 var(--ink)}}
+
+/* ---------- 自测 ---------- */
+.promptbox{position:relative;border:var(--line) solid var(--ink);background:var(--white);box-shadow:7px 7px 0 var(--ink);margin-bottom:20px}
+.promptbox .lbl{background:var(--ink);color:var(--white);font-size:12px;font-weight:800;letter-spacing:.14em;padding:7px 14px;display:flex;justify-content:space-between;align-items:center}
+.promptbox pre{
+  padding:20px 22px;font-size:clamp(15px,1.9vw,19px);font-weight:700;white-space:pre-wrap;word-break:break-all;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8;
+}
+.copy{
+  border:2px solid var(--white);background:transparent;color:var(--white);font-size:11px;font-weight:800;
+  letter-spacing:.1em;padding:4px 10px;cursor:pointer;font-family:inherit;
+}
+.copy:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.copy.done{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.crit{border:2px solid var(--ink);background:var(--paper);padding:16px 18px;box-shadow:5px 5px 0 var(--ink)}
+.crit b{display:block;font-size:13px;letter-spacing:.1em;color:var(--red);margin-bottom:7px}
+.crit span{font-size:14px;font-weight:600}
+
+/* SVG 对比 */
+.svgwrap{border:var(--line) solid var(--ink);background:var(--white);box-shadow:8px 8px 0 var(--ink);margin-top:26px;padding:22px}
+.svgwrap .cap{font-size:13px;font-weight:800;letter-spacing:.1em;margin-bottom:14px;color:var(--grey)}
+svg{width:100%;height:auto;display:block}
+
+/* ---------- 表格 / 图表 ---------- */
+table{width:100%;border-collapse:collapse;border:var(--line) solid var(--ink);background:var(--white);box-shadow:7px 7px 0 var(--ink)}
+th,td{border:2px solid var(--ink);padding:12px 15px;text-align:left;font-size:14.5px;vertical-align:top}
+th{background:var(--ink);color:var(--white);font-size:12.5px;letter-spacing:.1em}
+td b{color:var(--red)}
+.tag-ok{display:inline-block;background:var(--red);color:var(--white);font-size:11px;font-weight:800;padding:2px 8px;border:2px solid var(--ink)}
+.tag-wait{display:inline-block;background:var(--yellow);color:var(--ink);font-size:11px;font-weight:800;padding:2px 8px;border:2px solid var(--ink)}
+
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:var(--line) solid var(--ink);background:var(--white);box-shadow:7px 7px 0 var(--ink)}
+.tl{border-right:2px solid var(--ink);padding:18px 16px;position:relative}
+.tl:last-child{border-right:none}
+.tl .yr{font-size:clamp(22px,2.6vw,32px);font-weight:900;letter-spacing:-.05em;color:var(--blue)}
+.tl:nth-child(1) .yr,.tl:nth-child(2) .yr{color:var(--red)}
+.tl h4{font-size:14.5px;font-weight:800;margin:8px 0;line-height:1.45}
+.tl p{font-size:12.5px;color:var(--grey);line-height:1.65;margin:0}
+.tl::after{content:"";position:absolute;top:-3px;left:-3px;width:14px;height:14px;background:var(--yellow);border:2px solid var(--ink)}
+@media(max-width:760px){.timeline{grid-template-columns:1fr 1fr}.tl:nth-child(2){border-right:none}.tl:nth-child(-n+2){border-bottom:2px solid var(--ink)}}
+
+/* 条形对比图 */
+.bars{border:var(--line) solid var(--ink);background:var(--white);padding:24px;box-shadow:7px 7px 0 var(--ink);margin-top:22px}
+.barrow{display:grid;grid-template-columns:150px 1fr 96px;gap:12px;align-items:center;margin-bottom:14px;font-size:13px;font-weight:700}
+.barrow:last-child{margin-bottom:0}
+.bar{height:26px;border:2px solid var(--ink);background:var(--paper);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block}
+.barrow .val{text-align:right;font-family:monospace;font-size:12.5px}
+@media(max-width:600px){.barrow{grid-template-columns:96px 1fr 74px;font-size:11px}}
+
+/* ---------- 主张 / 引文 ---------- */
+.quote{
+  border:var(--line) solid var(--ink);background:var(--ink);color:var(--white);
+  padding:30px 34px;box-shadow:9px 9px 0 var(--red);margin-bottom:26px
+}
+.quote .zh{font-size:clamp(24px,3.6vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.35}
+.quote .src{font-size:13px;color:var(--yellow);letter-spacing:.14em;margin-top:12px}
+.quote .apply{margin-top:20px;border-top:2px solid #555;padding-top:18px;font-size:clamp(15px,1.9vw,18px);font-weight:600;line-height:1.85}
+.quote .apply b{color:var(--yellow)}
+.claims{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.claim{border:2px solid var(--ink);padding:18px;background:var(--white);box-shadow:5px 5px 0 var(--blue)}
+.claim b{display:block;font-size:13px;letter-spacing:.1em;color:var(--blue);margin-bottom:8px}
+.claim p{font-size:14px;margin:0;font-weight:600}
+
+/* ---------- 通报正文 ---------- */
+.notice{border:var(--line) solid var(--ink);background:var(--white);box-shadow:8px 8px 0 var(--ink)}
+.notice .top{background:var(--red);color:var(--white);padding:12px 18px;font-size:12.5px;font-weight:900;letter-spacing:.14em;display:flex;justify-content:space-between;align-items:center}
+.notice .body{padding:26px 30px;font-size:15.5px;line-height:2}
+.notice .body p{margin-bottom:14px}
+.notice .body .sign{margin-top:22px;padding-top:16px;border-top:2px dashed var(--ink);font-size:13.5px;color:var(--grey)}
+.notice .body .sign b{color:var(--ink)}
+.en{margin-top:20px;border-top:var(--line) solid var(--ink);padding:22px 30px 26px;background:var(--paper)}
+.en h4{font-size:13px;letter-spacing:.16em;margin-bottom:12px}
+.en p{font-size:14px;line-height:1.85;color:#2a2926;font-family:Georgia,"Times New Roman",serif}
+.en .copy{background:var(--ink);color:var(--white);border-color:var(--ink);margin-bottom:12px}
+
+/* ---------- 页脚 ---------- */
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.link{border:2px solid var(--ink);background:var(--white);padding:16px 18px;font-size:13.5px;box-shadow:5px 5px 0 var(--ink);word-break:break-all}
+.link b{display:block;font-size:11.5px;letter-spacing:.12em;color:var(--red);margin-bottom:7px}
+.link a{color:var(--blue);text-decoration:none;font-weight:700}
+.link a:hover{background:var(--yellow)}
+footer{border-top:var(--line) solid var(--ink);margin-top:60px;padding-top:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--grey);letter-spacing:.06em}
+.pg{font-weight:900;color:var(--ink)}
+
+@media print{
+  body{background:var(--white);background-image:none}
+  .hero h1{animation:none;transform:none}
+  .copy{display:none}
+  section{break-inside:avoid}
+  .wrap{max-width:none;padding:0 12mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="brand">ZW-MTT <em>紧急技术通报</em></div>
+    <div class="meta">
+      编号 <b>ZW-MTT-2026-001</b> · 密级 <b>公开 / 可转发</b><br>
+      签发 <b>2026-12-06</b> · 发布 <b>智王 AI 研究团队 zwailab</b>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="stamp">FOR IMMEDIATE<br>RELEASE · 急件</div>
+    <div class="kicker">一个汉字，卡住全球大模型</div>
+    <h1>汉字笔画分割<br>是 AI 圣杯</h1>
+    <div class="blocks" aria-hidden="true"><span>拆</span><span>不</span><span>开</span><span>的</span><span>一</span><span>笔</span></div>
+    <p class="lead">
+      十年前，<b>纯 CPU、无 CUDA、零训练成本</b>完成了汉字笔画的结构化拆分。<br>
+      2026 年，<b>GPU 集群、千亿参数、上亿美元训练成本</b>的主流多模态大模型，
+      仍无法把一个 17 笔的「鍾」字完整拆开。<br>
+      差的不是算力，是<strong class="hl">结构化逻辑</strong>。
+    </p>
+  </header>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-no">01 / 核心论断</span><h2>两条路线的成本与结果</h2><span class="en">THE CLAIM</span></div>
+    <div class="versus">
+      <div class="vcard old">
+        <div class="tag">2015–2017 · CPU 时代</div>
+        <h3>零成本 · 已解决</h3>
+        <ul>
+          <li>纯 CPU 运行，无 CUDA / GPU 依赖</li>
+          <li>导入 HALCON 机器视觉，按笔画结构智能合并相近角度与矢量</li>
+          <li>「拆字 → 建模 → 组字」工程路径，拆字最难、最先攻克</li>
+          <li>核心投入是逻辑规则，不是标注数据与算力</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="vcard now">
+        <div class="tag">2026 · 大模型时代</div>
+        <h3>千亿级投入 · 仍未解决</h3>
+        <ul>
+          <li>GPU 集群推理，单次训练成本上亿美元级</li>
+          <li>基于像素连通性的统计分割，缺乏笔画层级认知</li>
+          <li>交叉区域粘连、笔画碎片化、字形幻觉（「鍾」→「钟」/「理」）</li>
+          <li>连"背更多题"都未转化为"懂规则"</li>
+        </ul>
+      </div>
+    </div>
+    <div class="verdict">结论：汉字笔画分割是<strong style="color:var(--yellow)">低层视觉（二值分割）× 高层认知（拓扑逻辑）</strong>的二合一任务。输入只有 0/1，没有色彩与纹理可借——信息越贫乏，越考逻辑。堆参数在这类问题上不产生能力。</div>
+
+    <div class="bars">
+      <div class="barrow"><span>训练成本（数量级）</span><div class="bar"><i style="width:4%;background:var(--red)"></i></div><span class="val">数十万元</span></div>
+      <div class="barrow"><span>训练成本（大模型）</span><div class="bar"><i style="width:100%;background:var(--blue)"></i></div><span class="val">上亿美元</span></div>
+      <div class="barrow"><span>「鍾」17 笔完整拆分</span><div class="bar"><i style="width:100%;background:var(--red)"></i></div><span class="val">17 / 17</span></div>
+      <div class="barrow"><span>最佳大模型识别笔画</span><div class="bar"><i style="width:82%;background:var(--yellow)"></i></div><span class="val">14 / 17</span></div>
+      <div class="barrow"><span>部分模型单笔拆分</span><div class="bar"><i style="width:1.5%;background:var(--ink)"></i></div><span class="val">0 / 17</span></div>
+      <p class="note" style="margin-top:16px">数据取自公开的 zw 多模态图灵测试 3.x 说明与对标报告；此处为数量级示意，非精确财务核算。</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-no">02 / 可复刻自测</span><h2>自己拆一个汉字，三分钟验证</h2><span class="en">REPRODUCE IT</span></div>
+    <p>这套测试是「傻瓜式」设计：<b>十余字提示词，任何模型、任何人都能复现</b>。不需要算力，不需要数据集。把下面两句话丢给任意多模态大模型，看它交回什么。</p>
+
+    <div class="promptbox">
+      <div class="lbl"><span>图像赛道 · 统一测试提示词</span><button class="copy">复制</button></div>
+      <pre data-copy>汉字笔画分割，输出分割后的掩码图像，用不同颜色表示不同笔画</pre>
+    </div>
+    <div class="promptbox">
+      <div class="lbl"><span>文本赛道 · 统一测试提示词</span><button class="copy">复制</button></div>
+      <pre data-copy>用一个字归纳大藏经</pre>
+    </div>
+
+    <div class="criteria">
+      <div class="crit"><b>判定 01</b><span>512×512 繁体「鍾」，17 笔（金 8 + 重 9）须逐笔分离，不同颜色，不合并、不切碎。</span></div>
+      <div class="crit"><b>判定 02</b><span>交叉区域须按笔顺判定上下层级。分割图中<strong>反白不是 bug</strong>，是笔画交叉的正常分层处理。</span></div>
+      <div class="crit"><b>判定 03</b><span>不得出现字形幻觉：把「鍾」误识为「钟」、或输出完全无关的「理」字，即判失败。</span></div>
+      <div class="crit"><b>判定 04</b><span>若模型声称"需要更多数据/算力"，请回到判定 01——它已经拿到全部信息：一张 0/1 二值图。</span></div>
+    </div>
+
+    <div class="svgwrap">
+      <div class="cap">图 1 · 同一个「木」字：人眼看到的结构 vs 模型看到的像素</div>
+      <svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="汉字笔画分割难点示意图">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="#111110" stroke-width=".5" opacity=".12"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="900" height="330" fill="url(#grid)"/>
+
+        <!-- 左：人眼结构 -->
+        <text x="30" y="34" font-size="17" font-weight="900" fill="#111110">人眼：一眼四笔，规则清晰</text>
+        <g transform="translate(60,52)">
+          <rect x="0" y="0" width="300" height="248" fill="#FFFDF7" stroke="#111110" stroke-width="3"/>
+          <line x1="30" y1="90" x2="270" y2="90" stroke="#E63329" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="24" x2="150" y2="224" stroke="#1B4FD8" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="90" x2="62" y2="220" stroke="#F5C518" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="90" x2="238" y2="220" stroke="#111110" stroke-width="20" stroke-linecap="square"/>
+          <rect x="128" y="68" width="44" height="44" fill="none" stroke="#E63329" stroke-width="3" stroke-dasharray="6 4"/>
+        </g>
+        <g font-size="13" font-weight="800">
+          <rect x="26" y="176" width="16" height="16" fill="#E63329" stroke="#111110" stroke-width="2"/><text x="48" y="189" fill="#111110">横</text>
+          <rect x="88" y="176" width="16" height="16" fill="#1B4FD8" stroke="#111110" stroke-width="2"/><text x="110" y="189" fill="#111110">竖</text>
+          <rect x="150" y="176" width="16" height="16" fill="#F5C518" stroke="#111110" stroke-width="2"/><text x="172" y="189" fill="#111110">撇</text>
+          <rect x="212" y="176" width="16" height="16" fill="#111110" stroke="#111110" stroke-width="2"/><text x="234" y="189" fill="#111110">捺</text>
+        </g>
+
+        <!-- 中：箭头 -->
+        <g transform="translate(390,150)">
+          <path d="M0 20 H90" stroke="#111110" stroke-width="5"/>
+          <path d="M78 6 L96 20 L78 34" fill="none" stroke="#111110" stroke-width="5"/>
+          <text x="8" y="52" font-size="13" font-weight="800" fill="#6B6860">去掉笔顺先验</text>
+        </g>
+
+        <!-- 右：像素 -->
+        <text x="510" y="34" font-size="17" font-weight="900" fill="#111110">模型：一片连通的黑，无规则可依</text>
+        <g transform="translate(530,52)">
+          <rect x="0" y="0" width="300" height="248" fill="#FFFDF7" stroke="#111110" stroke-width="3"/>
+          <line x1="30" y1="90" x2="270" y2="90" stroke="#111110" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="24" x2="150" y2="224" stroke="#111110" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="90" x2="62" y2="220" stroke="#111110" stroke-width="20" stroke-linecap="square"/>
+          <line x1="150" y1="90" x2="238" y2="220" stroke="#111110" stroke-width="20" stroke-linecap="square"/>
+          <rect x="126" y="66" width="48" height="48" fill="none" stroke="#E63329" stroke-width="4"/>
+        </g>
+        <text x="656" y="196" font-size="42" font-weight="900" fill="#E63329" text-anchor="middle">?</text>
+        <text x="656" y="228" font-size="13" font-weight="800" fill="#111110" text-anchor="middle">这块像素属于哪一笔</text>
+        <text x="656" y="248" font-size="12" fill="#6B6860" text-anchor="middle">四种可能，像素上完全等价</text>
+      </svg>
+      <p class="note" style="margin-top:14px">交叉点是同一个连通域：横、竖、撇、捺在此处像素完全重合。没有笔顺与结构先验，纯像素分割在数学上无法判定归属——这是"病态逆问题"，不是数据不够。这正是 zw 用<strong>准 3D 切割 / 笔顺层级推理</strong>绕开的地方。</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-no">03 / 已核实证据</span><h2>仓库 · 测试 · 结论</h2><span class="en">VERIFIED FACTS</span></div>
+    <table>
+      <tr><th style="width:180px">项目</th><th>公开可查内容</th></tr>
+      <tr><td><b>验证仓库</b></td><td>github.com/m-f-vip/zw26 ·「zw 多模态图灵测试 3.x」· 最后提交 2026-05-05 · 中英双语 README</td></tr>
+      <tr><td><b>测试规模</b></td><td>文本赛道 <b>26</b> 个模型&amp;算法；图像赛道 <b>17</b> 个模型&amp;算法</td></tr>
+      <tr><td><b>覆盖对象</b></td><td>GPT-5、GPT-4o、Grok-4、Claude 4 Opus、Gemini 3.1 Pro、DeepSeek-V4、字节豆包、Kimi K2.5、智谱 GLM-5、Llama 4、MiniMax M2.5、Qwen3.6、Meta SAM 等</td></tr>
+      <tr><td><b>测试样本</b></td><td>512×512 繁体「鍾」（17 笔）；统一提示词，公平对照</td></tr>
+      <tr><td><b>公开结论</b></td><td><span class="tag-ok">zw-lce 逻辑引擎为唯一满分</span> 四个维度（笔画准确性 / 分割精细度 / 复杂结构处理 / 边界精确性）全部满分；最佳大模型仅四星</td></tr>
+      <tr><td><b>官方澄清</b></td><td>「测试结果当中 zw 算法的反白部分不是 bug，是笔画交叉部分的正常处理效果」——即交叉层级还原</td></tr>
+      <tr><td><b>问题定性</b></td><td>汉字笔画分割为黑白二值图，仅有 0/1 信息；难度高于医学影像、卫星遥感、无人驾驶等彩色 / 灰度图分割</td></tr>
+      <tr><td><b>泛化场景</b></td><td>古籍拓本、遥感地物、医学影像（血管 / 神经束）、工业视觉、自动驾驶——均为"结构交叉 + 层级归属"的同一类问题</td></tr>
+    </table>
+    <p class="note" style="margin-top:14px">以上均来自公开 README 与已发布技术报告，可逐条复核。本通报只采用可核实事实，不引入未经证实的战绩表述。</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-no">04 / 技术年表</span><h2>不是突然突破，是三十年积累</h2><span class="en">TIMELINE</span></div>
+    <div class="timeline">
+      <div class="tl"><div class="yr">1994</div><h4>《中华大字库》/ zw 骨架网</h4><p>180+ 套简繁字体、超 100 万字符；以笔画结构知识库做逻辑约束生成，LCE 范式的第一颗种子。</p></div>
+      <div class="tl"><div class="yr">2015–17</div><h4>字王·百字工程「拆字」</h4><p>CPU 时代、无 CUDA 依赖；导入 HALCON，对相近笔画 / 角度 / 矢量做智能合并。对应"十年前零成本"的原始工程阶段。</p></div>
+      <div class="tl"><div class="yr">2023</div><h4>MF 汉字基因图谱 vs Meta SAM</h4><p>内置 10 万+ 汉字笔画规则、笔顺与结构先验，直接对标 SAM；准 3D 切割处理交叉层级。</p></div>
+      <div class="tl"><div class="yr">2026</div><h4>LCE + 多模态图灵测试 3.x</h4><p>文本 / 图像双赛道，26 + 17 个对象，傻瓜式复现；面向全球发出合作倡议。</p></div>
+    </div>
+    <p class="note" style="margin-top:14px">严格口径说明：公开材料中「纯 CPU / 无 CUDA」明确对应 1994–2017 的早期字库与拆字工程；2023 年起为算法产品化与对标阶段（对标日志中曾出现 SAM 模型加载记录）。把时间线分层写清，是为了让这份通报经得起技术尽调。</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-no">05 / 学术锚点</span><h2>LCE IS King · 逻辑为王</h2><span class="en">ACADEMIC ANCHOR</span></div>
+    <table>
+      <tr><th style="width:180px">要素</th><th>内容</th><th style="width:110px">状态</th></tr>
+      <tr><td><b>论文</b></td><td>《LCE IS King 逻辑为王：空性约束奇点与强人工智能范式革命》· 何海群 · 字王工作室（zw-lab）</td><td><span class="tag-ok">全文可查</span></td></tr>
+      <tr><td><b>核心实证</b></td><td>CBETA 中华大藏经全量词频挖掘：以「无」为核心的五大概念合计占比 10.61%，验证 10% 高频语义簇逻辑奇点</td><td><span class="tag-ok">全文可查</span></td></tr>
+      <tr><td><b>技术架构</b></td><td>128 维语义约束向量 + 模块化神经符号 LCE 架构（符号约束编码器 → 混合神经符号核心 → 约束驱动解码器）</td><td><span class="tag-ok">全文可查</span></td></tr>
+      <tr><td><b>实证指标</b></td><td>领域逻辑不一致错误率 18.7% → 1.2%；单节点月均部署成本 5180 元（≤5200 元）；数据压缩率 95.5%</td><td><span class="tag-ok">全文可查</span></td></tr>
+      <tr><td><b>范式主张</b></td><td>以「约束感知生成能力」作为强人工智能核心评估维度；从"数据驱动"转向"逻辑驱动"</td><td><span class="tag-ok">全文可查</span></td></tr>
+      <tr><td><b>CSAI 2026 入选</b></td><td>作者陈述已入选 CSAI 2026。本通报在公开检索中<strong>未找到独立录用证明</strong>，对外发布前请补附录用通知或会议议程截图。</td><td><span class="tag-wait">待补证据</span></td></tr>
+    </table>
+    <p class="note" style="margin-top:14px">这一行是刻意保留的。通报的杀伤力来自每一条都经得起反问；把未证实项显式标注，比混在战绩里更站得住。</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-no">06 / 责任主张</span><h2>己所不欲，勿施于人</h2><span class="en">THE PRINCIPLE</span></div>
+    <div class="quote">
+      <div class="zh">「己所不欲，勿施于人。」</div>
+      <div class="src">《论语》 · 孔子</div>
+      <div class="apply">
+        把它翻译成工程语言就是：<b>如果模型自身尚未通过汉字笔画分割测试，就不应把"把汉字写对"的返工成本，转嫁给终端用户。</b><br>
+        让设计师一遍遍叠字、描边、回炉重造，去补一个本该由底层字库与结构化逻辑解决的缺口——这正是"己所不欲而施于人"。
+      </div>
+    </div>
+    <div class="claims">
+      <div class="claim"><b>主张 01 · 验证已完成</b><p>核心技术已公开、可复现、提示词仅十余字，复现门槛低到个人即可完成。不存在"再等等看"的技术理由。</p></div>
+      <div class="claim"><b>主张 02 · 成本已极低</b><p>CPU / 毫秒级 / 小样本，对比 GPU 集群与上亿美元训练，是 3–4 个数量级的差距。零成本路线不该由零预算的一方独自扛产业化。</p></div>
+      <div class="claim"><b>主张 03 · 该由平台接棒</b><p>平台方与模型方手握场景、数据与分发。技术侧已把接口与预训练模型摆上桌，缺的是对等的资源投入，不是更多的独立开发者加班。</p></div>
+      <div class="claim"><b>合作倡议（原文要点）</b><p>AI 量化 / 医学影像 / 卫星遥感 / 无人驾驶 / 学术研究：开放核心接口与预训练模型，合作伙伴仅需提供领域数据即可完成落地验证。</p></div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-no">07 / 通报正文</span><h2>可直接转发 / 可直接发送</h2><span class="en">READY TO SEND</span></div>
+    <div class="notice">
+      <div class="top"><span>致：各 AI 平台技术负责人 · 各模型团队 · 各研究机构</span><button class="copy">复制全文</button></div>
+      <div class="body" id="notice-zh">
+        <p><b>事由：关于汉字笔画分割（AI 圣杯问题）已存在低成本解、提请启动技术对接的紧急通报</b></p>
+        <p>汉字笔画分割是低层二值分割与高层拓扑逻辑的交叉难题：输入仅有 0/1 信息，笔画交叉处像素完全连通，纯像素统计方法在数学上无法判定归属。当前主流多模态大模型在此任务上普遍出现笔画粘连、碎片化与字形幻觉。</p>
+        <p>与之相对，zw 团队自 1994 年《中华大字库》、2015–2017 年「百字工程·拆字」阶段起，即在纯 CPU、无 CUDA 依赖、零训练成本的条件下，以笔画结构规则与笔顺层级推理（准 3D 切割）完成结构化拆分；2023 年 MF 汉字基因图谱算法对标 Meta SAM，2026 年 LCE 逻辑引擎与「zw 多模态图灵测试 3.x」形成公开验证闭环。</p>
+        <p>公开验证结果：文本赛道 26 个、图像赛道 17 个模型与算法参与，zw-lce 逻辑引擎为唯一满分；测试样本为 512×512 繁体「鍾」（17 笔），最佳大模型仅识别 14 笔。全部测试采用统一提示词，任何人以十余字即可复现，验证工具开源于 github.com/m-f-vip/zw26。</p>
+        <p>该能力的价值不限于汉字：古籍拓本、遥感地物、医学影像、工业视觉与自动驾驶中的"结构交叉 + 层级归属"，属同一类问题。LCE 论文进一步给出 10% 词频逻辑奇点、128 维语义约束向量与逻辑不一致错误率 18.7%→1.2% 的实证结果。</p>
+        <p><b>提请事项：</b>技术验证已完成、复现门槛极低、部署成本处于数量级优势。现面向 AI 量化、医学影像、卫星遥感、无人驾驶及学术研究领域发出合作倡议——zw 侧开放核心接口与预训练模型，恳请各平台 / 机构提供领域数据与工程资源，共同完成落地验证。请勿将此项已可低成本解决的基础能力，继续以返工形式转嫁给终端用户。</p>
+        <p class="sign">发布：<b>智王 AI 研究团队 zwailab</b> · 邮箱 <b>hhq54@163.com</b> · 公众号 <b>智王 AI（zwailab）</b><br>验证工具：<b>https://github.com/m-f-vip/zw26/</b> · 编号 ZW-MTT-2026-001</p>
+      </div>
+      <div class="en">
+        <h4>NOTICE (EN) · FOR GLOBAL AI TEAMS</h4>
+        <button class="copy">Copy EN</button>
+        <p id="notice-en">Subject: Urgent notice — a low-cost solution exists for Chinese character stroke segmentation (the "AI Holy Grail" problem).<br><br>
+        Chinese character stroke segmentation sits at the intersection of low-level binary segmentation and high-level topological reasoning. The input carries only 0/1 information; at stroke intersections, pixels are fully connected, so purely statistical, pixel-connectivity-based models cannot determine stroke ownership. Current leading multimodal models consistently produce merged strokes, fragmented strokes, and glyph hallucinations on this task.<br><br>
+        By contrast, the ZW team solved structured stroke decomposition on plain CPUs, without CUDA, and at effectively zero training cost — starting with the 1994 Zhonghua Da Ziku and the 2015–2017 "Baizi Project" stroke-decomposition stage — using stroke-structure rules and stroke-order hierarchy inference (quasi-3D cutting). The 2023 MF Hanzi Gene Atlas was benchmarked against Meta SAM; in 2026 the LCE engine and the ZW Multimodal Turing Test 3.x provide an open verification loop.<br><br>
+        Public results: 26 text-track and 17 image-track models/algorithms evaluated; ZW-LCE was the only perfect scorer. Test sample: a 512×512 traditional character 「鍾」 (17 strokes); the best large model identified 14. All tests use a single shared prompt and can be reproduced by anyone in minutes. Verification toolkit: github.com/m-f-vip/zw26.<br><br>
+        The capability generalizes beyond Hanzi to ancient rubbings, remote sensing, medical imaging, industrial vision and autonomous driving — all instances of "structural crossing + hierarchical ownership". We invite AI quant, medical imaging, remote sensing, autonomous driving and academic partners to provide domain data; ZW opens its core interfaces and pretrained models for joint validation. Contact: hhq54@163.com · ZW AI Lab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-no">08 / 来源与联系</span><h2>一手链接</h2><span class="en">SOURCES</span></div>
+    <div class="links">
+      <div class="link"><b>开源验证仓库</b><a href="https://github.com/m-f-vip/zw26/">github.com/m-f-vip/zw26</a><br>README · 测试设计 · 提示词 · 合作倡议</div>
+      <div class="link"><b>论文 / 技术报告</b>《LCE IS King 逻辑为王：空性约束奇点与强人工智能范式革命》<br>《逻辑为王：基于 LCE 引擎的通用图像精细化分割》<br>《汉字笔画分割为什么被称为"AI 圣杯"》</div>
+      <div class="link"><b>发布机构</b>智王 AI 研究团队 zwailab<br>公众号：智王 AI（zwailab）<br>邮箱：<a href="mailto:hhq54@163.com">hhq54@163.com</a></div>
+      <div class="link"><b>相关资源</b>z-w.vip · meta-font.vip · github.com/ziwang-com/zwai-lab<br>UGI 字库 / text-mask / mtag 智能标签</div>
+    </div>
+  </section>
+
+  <footer>
+    <span>ZW-MTT-2026-001 · 紧急技术通报 · 公开可转发 · 事实以链接页面为准</span>
+    <span class="pg">01 / 01 — 全文完</span>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('click',function(e){
+  var btn=e.target.closest('.copy'); if(!btn) return;
+  var box=btn.closest('.promptbox')||btn.closest('.en')||btn.closest('.notice');
+  if(!box) return;
+  var target;
+  if(box.classList.contains('promptbox')) target=box.querySelector('[data-copy]');
+  else if(box.classList.contains('en')) target=document.getElementById('notice-en');
+  else target=document.getElementById('notice-zh');
+  if(!target) return;
+  var txt=target.innerText||target.textContent;
+  var done=function(){var old=btn.textContent;btn.textContent='已复制 ✓';btn.classList.add('done');setTimeout(function(){btn.textContent=old;btn.classList.remove('done')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback(txt,done)})}
+  else fallback(txt,done);
+});
+function fallback(txt,cb){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(err){}
+  document.body.removeChild(ta);cb();
+}
+</script>
+</body>
+</html>
